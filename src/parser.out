@@ -1,0 +1,935 @@
+Created by PLY version 3.11 (http://www.dabeaz.com/ply)
+
+Unused terminals:
+
+    AND
+    COMMENT
+    CONST
+    CONTINUE
+    DO
+    ELSE
+    ENDIF
+    EQ
+    FUNCTION
+    GE
+    GOTO
+    GT
+    IF
+    LABEL
+    LE
+    LT
+    NE
+    NOT
+    OR
+    RETURN
+    THEN
+
+Grammar
+
+Rule 0     S' -> START
+Rule 1     START -> PROGRAM VAR Statements END
+Rule 2     Statements -> Statements Statement
+Rule 3     Statements -> Statement
+Rule 4     Statement -> TYPE Vars
+Rule 5     Statement -> PRINT * , Params
+Rule 6     Statement -> READ * , Vars
+Rule 7     Statement -> Atr
+Rule 8     Atr -> VAR = Exp
+Rule 9     Exp -> Exp + Termo
+Rule 10    Exp -> Exp - Termo
+Rule 11    Exp -> Termo
+Rule 12    Termo -> Termo * Elemento
+Rule 13    Termo -> Termo / Elemento
+Rule 14    Termo -> Elemento
+Rule 15    Elemento -> Elemento POW Fator
+Rule 16    Elemento -> Fator
+Rule 17    Fator -> VAR
+Rule 18    Fator -> Num
+Rule 19    Fator -> - Fator
+Rule 20    Fator -> + Fator
+Rule 21    Fator -> ( Exp )
+Rule 22    Num -> INT
+Rule 23    Num -> REAL
+Rule 24    Params -> Params , Param
+Rule 25    Params -> Param
+Rule 26    Param -> STRING
+Rule 27    Param -> VAR
+Rule 28    Vars -> Vars , VAR
+Rule 29    Vars -> VAR
+
+Terminals, with rules where they appear
+
+(                    : 21
+)                    : 21
+*                    : 5 6 12
++                    : 9 20
+,                    : 5 6 24 28
+-                    : 10 19
+/                    : 13
+=                    : 8
+AND                  : 
+COMMENT              : 
+CONST                : 
+CONTINUE             : 
+DO                   : 
+ELSE                 : 
+END                  : 1
+ENDIF                : 
+EQ                   : 
+FUNCTION             : 
+GE                   : 
+GOTO                 : 
+GT                   : 
+IF                   : 
+INT                  : 22
+LABEL                : 
+LE                   : 
+LT                   : 
+NE                   : 
+NOT                  : 
+OR                   : 
+POW                  : 15
+PRINT                : 5
+PROGRAM              : 1
+READ                 : 6
+REAL                 : 23
+RETURN               : 
+STRING               : 26
+THEN                 : 
+TYPE                 : 4
+VAR                  : 1 8 17 27 28 29
+error                : 
+
+Nonterminals, with rules where they appear
+
+Atr                  : 7
+Elemento             : 12 13 14 15
+Exp                  : 8 9 10 21
+Fator                : 15 16 19 20
+Num                  : 18
+Param                : 24 25
+Params               : 5 24
+START                : 0
+Statement            : 2 3
+Statements           : 1 2
+Termo                : 9 10 11 12 13
+Vars                 : 4 6 28
+
+Parsing method: LALR
+
+state 0
+
+    (0) S' -> . START
+    (1) START -> . PROGRAM VAR Statements END
+
+    PROGRAM         shift and go to state 2
+
+    START                          shift and go to state 1
+
+state 1
+
+    (0) S' -> START .
+
+
+
+state 2
+
+    (1) START -> PROGRAM . VAR Statements END
+
+    VAR             shift and go to state 3
+
+
+state 3
+
+    (1) START -> PROGRAM VAR . Statements END
+    (2) Statements -> . Statements Statement
+    (3) Statements -> . Statement
+    (4) Statement -> . TYPE Vars
+    (5) Statement -> . PRINT * , Params
+    (6) Statement -> . READ * , Vars
+    (7) Statement -> . Atr
+    (8) Atr -> . VAR = Exp
+
+    TYPE            shift and go to state 7
+    PRINT           shift and go to state 8
+    READ            shift and go to state 9
+    VAR             shift and go to state 4
+
+    Statements                     shift and go to state 5
+    Statement                      shift and go to state 6
+    Atr                            shift and go to state 10
+
+state 4
+
+    (8) Atr -> VAR . = Exp
+
+    =               shift and go to state 11
+
+
+state 5
+
+    (1) START -> PROGRAM VAR Statements . END
+    (2) Statements -> Statements . Statement
+    (4) Statement -> . TYPE Vars
+    (5) Statement -> . PRINT * , Params
+    (6) Statement -> . READ * , Vars
+    (7) Statement -> . Atr
+    (8) Atr -> . VAR = Exp
+
+    END             shift and go to state 12
+    TYPE            shift and go to state 7
+    PRINT           shift and go to state 8
+    READ            shift and go to state 9
+    VAR             shift and go to state 4
+
+    Statement                      shift and go to state 13
+    Atr                            shift and go to state 10
+
+state 6
+
+    (3) Statements -> Statement .
+
+    END             reduce using rule 3 (Statements -> Statement .)
+    TYPE            reduce using rule 3 (Statements -> Statement .)
+    PRINT           reduce using rule 3 (Statements -> Statement .)
+    READ            reduce using rule 3 (Statements -> Statement .)
+    VAR             reduce using rule 3 (Statements -> Statement .)
+
+
+state 7
+
+    (4) Statement -> TYPE . Vars
+    (28) Vars -> . Vars , VAR
+    (29) Vars -> . VAR
+
+    VAR             shift and go to state 15
+
+    Vars                           shift and go to state 14
+
+state 8
+
+    (5) Statement -> PRINT . * , Params
+
+    *               shift and go to state 16
+
+
+state 9
+
+    (6) Statement -> READ . * , Vars
+
+    *               shift and go to state 17
+
+
+state 10
+
+    (7) Statement -> Atr .
+
+    END             reduce using rule 7 (Statement -> Atr .)
+    TYPE            reduce using rule 7 (Statement -> Atr .)
+    PRINT           reduce using rule 7 (Statement -> Atr .)
+    READ            reduce using rule 7 (Statement -> Atr .)
+    VAR             reduce using rule 7 (Statement -> Atr .)
+
+
+state 11
+
+    (8) Atr -> VAR = . Exp
+    (9) Exp -> . Exp + Termo
+    (10) Exp -> . Exp - Termo
+    (11) Exp -> . Termo
+    (12) Termo -> . Termo * Elemento
+    (13) Termo -> . Termo / Elemento
+    (14) Termo -> . Elemento
+    (15) Elemento -> . Elemento POW Fator
+    (16) Elemento -> . Fator
+    (17) Fator -> . VAR
+    (18) Fator -> . Num
+    (19) Fator -> . - Fator
+    (20) Fator -> . + Fator
+    (21) Fator -> . ( Exp )
+    (22) Num -> . INT
+    (23) Num -> . REAL
+
+    VAR             shift and go to state 18
+    -               shift and go to state 22
+    +               shift and go to state 20
+    (               shift and go to state 26
+    INT             shift and go to state 27
+    REAL            shift and go to state 28
+
+    Exp                            shift and go to state 19
+    Termo                          shift and go to state 21
+    Elemento                       shift and go to state 23
+    Fator                          shift and go to state 24
+    Num                            shift and go to state 25
+
+state 12
+
+    (1) START -> PROGRAM VAR Statements END .
+
+    $end            reduce using rule 1 (START -> PROGRAM VAR Statements END .)
+
+
+state 13
+
+    (2) Statements -> Statements Statement .
+
+    END             reduce using rule 2 (Statements -> Statements Statement .)
+    TYPE            reduce using rule 2 (Statements -> Statements Statement .)
+    PRINT           reduce using rule 2 (Statements -> Statements Statement .)
+    READ            reduce using rule 2 (Statements -> Statements Statement .)
+    VAR             reduce using rule 2 (Statements -> Statements Statement .)
+
+
+state 14
+
+    (4) Statement -> TYPE Vars .
+    (28) Vars -> Vars . , VAR
+
+    END             reduce using rule 4 (Statement -> TYPE Vars .)
+    TYPE            reduce using rule 4 (Statement -> TYPE Vars .)
+    PRINT           reduce using rule 4 (Statement -> TYPE Vars .)
+    READ            reduce using rule 4 (Statement -> TYPE Vars .)
+    VAR             reduce using rule 4 (Statement -> TYPE Vars .)
+    ,               shift and go to state 29
+
+
+state 15
+
+    (29) Vars -> VAR .
+
+    ,               reduce using rule 29 (Vars -> VAR .)
+    END             reduce using rule 29 (Vars -> VAR .)
+    TYPE            reduce using rule 29 (Vars -> VAR .)
+    PRINT           reduce using rule 29 (Vars -> VAR .)
+    READ            reduce using rule 29 (Vars -> VAR .)
+    VAR             reduce using rule 29 (Vars -> VAR .)
+
+
+state 16
+
+    (5) Statement -> PRINT * . , Params
+
+    ,               shift and go to state 30
+
+
+state 17
+
+    (6) Statement -> READ * . , Vars
+
+    ,               shift and go to state 31
+
+
+state 18
+
+    (17) Fator -> VAR .
+
+    POW             reduce using rule 17 (Fator -> VAR .)
+    *               reduce using rule 17 (Fator -> VAR .)
+    /               reduce using rule 17 (Fator -> VAR .)
+    +               reduce using rule 17 (Fator -> VAR .)
+    -               reduce using rule 17 (Fator -> VAR .)
+    END             reduce using rule 17 (Fator -> VAR .)
+    TYPE            reduce using rule 17 (Fator -> VAR .)
+    PRINT           reduce using rule 17 (Fator -> VAR .)
+    READ            reduce using rule 17 (Fator -> VAR .)
+    VAR             reduce using rule 17 (Fator -> VAR .)
+    )               reduce using rule 17 (Fator -> VAR .)
+
+
+state 19
+
+    (8) Atr -> VAR = Exp .
+    (9) Exp -> Exp . + Termo
+    (10) Exp -> Exp . - Termo
+
+    END             reduce using rule 8 (Atr -> VAR = Exp .)
+    TYPE            reduce using rule 8 (Atr -> VAR = Exp .)
+    PRINT           reduce using rule 8 (Atr -> VAR = Exp .)
+    READ            reduce using rule 8 (Atr -> VAR = Exp .)
+    VAR             reduce using rule 8 (Atr -> VAR = Exp .)
+    +               shift and go to state 32
+    -               shift and go to state 33
+
+
+state 20
+
+    (20) Fator -> + . Fator
+    (17) Fator -> . VAR
+    (18) Fator -> . Num
+    (19) Fator -> . - Fator
+    (20) Fator -> . + Fator
+    (21) Fator -> . ( Exp )
+    (22) Num -> . INT
+    (23) Num -> . REAL
+
+    VAR             shift and go to state 18
+    -               shift and go to state 22
+    +               shift and go to state 20
+    (               shift and go to state 26
+    INT             shift and go to state 27
+    REAL            shift and go to state 28
+
+    Fator                          shift and go to state 34
+    Num                            shift and go to state 25
+
+state 21
+
+    (11) Exp -> Termo .
+    (12) Termo -> Termo . * Elemento
+    (13) Termo -> Termo . / Elemento
+
+    +               reduce using rule 11 (Exp -> Termo .)
+    -               reduce using rule 11 (Exp -> Termo .)
+    END             reduce using rule 11 (Exp -> Termo .)
+    TYPE            reduce using rule 11 (Exp -> Termo .)
+    PRINT           reduce using rule 11 (Exp -> Termo .)
+    READ            reduce using rule 11 (Exp -> Termo .)
+    VAR             reduce using rule 11 (Exp -> Termo .)
+    )               reduce using rule 11 (Exp -> Termo .)
+    *               shift and go to state 35
+    /               shift and go to state 36
+
+
+state 22
+
+    (19) Fator -> - . Fator
+    (17) Fator -> . VAR
+    (18) Fator -> . Num
+    (19) Fator -> . - Fator
+    (20) Fator -> . + Fator
+    (21) Fator -> . ( Exp )
+    (22) Num -> . INT
+    (23) Num -> . REAL
+
+    VAR             shift and go to state 18
+    -               shift and go to state 22
+    +               shift and go to state 20
+    (               shift and go to state 26
+    INT             shift and go to state 27
+    REAL            shift and go to state 28
+
+    Fator                          shift and go to state 37
+    Num                            shift and go to state 25
+
+state 23
+
+    (14) Termo -> Elemento .
+    (15) Elemento -> Elemento . POW Fator
+
+    *               reduce using rule 14 (Termo -> Elemento .)
+    /               reduce using rule 14 (Termo -> Elemento .)
+    +               reduce using rule 14 (Termo -> Elemento .)
+    -               reduce using rule 14 (Termo -> Elemento .)
+    END             reduce using rule 14 (Termo -> Elemento .)
+    TYPE            reduce using rule 14 (Termo -> Elemento .)
+    PRINT           reduce using rule 14 (Termo -> Elemento .)
+    READ            reduce using rule 14 (Termo -> Elemento .)
+    VAR             reduce using rule 14 (Termo -> Elemento .)
+    )               reduce using rule 14 (Termo -> Elemento .)
+    POW             shift and go to state 38
+
+
+state 24
+
+    (16) Elemento -> Fator .
+
+    POW             reduce using rule 16 (Elemento -> Fator .)
+    *               reduce using rule 16 (Elemento -> Fator .)
+    /               reduce using rule 16 (Elemento -> Fator .)
+    +               reduce using rule 16 (Elemento -> Fator .)
+    -               reduce using rule 16 (Elemento -> Fator .)
+    END             reduce using rule 16 (Elemento -> Fator .)
+    TYPE            reduce using rule 16 (Elemento -> Fator .)
+    PRINT           reduce using rule 16 (Elemento -> Fator .)
+    READ            reduce using rule 16 (Elemento -> Fator .)
+    VAR             reduce using rule 16 (Elemento -> Fator .)
+    )               reduce using rule 16 (Elemento -> Fator .)
+
+
+state 25
+
+    (18) Fator -> Num .
+
+    POW             reduce using rule 18 (Fator -> Num .)
+    *               reduce using rule 18 (Fator -> Num .)
+    /               reduce using rule 18 (Fator -> Num .)
+    +               reduce using rule 18 (Fator -> Num .)
+    -               reduce using rule 18 (Fator -> Num .)
+    END             reduce using rule 18 (Fator -> Num .)
+    TYPE            reduce using rule 18 (Fator -> Num .)
+    PRINT           reduce using rule 18 (Fator -> Num .)
+    READ            reduce using rule 18 (Fator -> Num .)
+    VAR             reduce using rule 18 (Fator -> Num .)
+    )               reduce using rule 18 (Fator -> Num .)
+
+
+state 26
+
+    (21) Fator -> ( . Exp )
+    (9) Exp -> . Exp + Termo
+    (10) Exp -> . Exp - Termo
+    (11) Exp -> . Termo
+    (12) Termo -> . Termo * Elemento
+    (13) Termo -> . Termo / Elemento
+    (14) Termo -> . Elemento
+    (15) Elemento -> . Elemento POW Fator
+    (16) Elemento -> . Fator
+    (17) Fator -> . VAR
+    (18) Fator -> . Num
+    (19) Fator -> . - Fator
+    (20) Fator -> . + Fator
+    (21) Fator -> . ( Exp )
+    (22) Num -> . INT
+    (23) Num -> . REAL
+
+    VAR             shift and go to state 18
+    -               shift and go to state 22
+    +               shift and go to state 20
+    (               shift and go to state 26
+    INT             shift and go to state 27
+    REAL            shift and go to state 28
+
+    Exp                            shift and go to state 39
+    Termo                          shift and go to state 21
+    Elemento                       shift and go to state 23
+    Fator                          shift and go to state 24
+    Num                            shift and go to state 25
+
+state 27
+
+    (22) Num -> INT .
+
+    POW             reduce using rule 22 (Num -> INT .)
+    *               reduce using rule 22 (Num -> INT .)
+    /               reduce using rule 22 (Num -> INT .)
+    +               reduce using rule 22 (Num -> INT .)
+    -               reduce using rule 22 (Num -> INT .)
+    END             reduce using rule 22 (Num -> INT .)
+    TYPE            reduce using rule 22 (Num -> INT .)
+    PRINT           reduce using rule 22 (Num -> INT .)
+    READ            reduce using rule 22 (Num -> INT .)
+    VAR             reduce using rule 22 (Num -> INT .)
+    )               reduce using rule 22 (Num -> INT .)
+
+
+state 28
+
+    (23) Num -> REAL .
+
+    POW             reduce using rule 23 (Num -> REAL .)
+    *               reduce using rule 23 (Num -> REAL .)
+    /               reduce using rule 23 (Num -> REAL .)
+    +               reduce using rule 23 (Num -> REAL .)
+    -               reduce using rule 23 (Num -> REAL .)
+    END             reduce using rule 23 (Num -> REAL .)
+    TYPE            reduce using rule 23 (Num -> REAL .)
+    PRINT           reduce using rule 23 (Num -> REAL .)
+    READ            reduce using rule 23 (Num -> REAL .)
+    VAR             reduce using rule 23 (Num -> REAL .)
+    )               reduce using rule 23 (Num -> REAL .)
+
+
+state 29
+
+    (28) Vars -> Vars , . VAR
+
+    VAR             shift and go to state 40
+
+
+state 30
+
+    (5) Statement -> PRINT * , . Params
+    (24) Params -> . Params , Param
+    (25) Params -> . Param
+    (26) Param -> . STRING
+    (27) Param -> . VAR
+
+    STRING          shift and go to state 43
+    VAR             shift and go to state 44
+
+    Params                         shift and go to state 41
+    Param                          shift and go to state 42
+
+state 31
+
+    (6) Statement -> READ * , . Vars
+    (28) Vars -> . Vars , VAR
+    (29) Vars -> . VAR
+
+    VAR             shift and go to state 15
+
+    Vars                           shift and go to state 45
+
+state 32
+
+    (9) Exp -> Exp + . Termo
+    (12) Termo -> . Termo * Elemento
+    (13) Termo -> . Termo / Elemento
+    (14) Termo -> . Elemento
+    (15) Elemento -> . Elemento POW Fator
+    (16) Elemento -> . Fator
+    (17) Fator -> . VAR
+    (18) Fator -> . Num
+    (19) Fator -> . - Fator
+    (20) Fator -> . + Fator
+    (21) Fator -> . ( Exp )
+    (22) Num -> . INT
+    (23) Num -> . REAL
+
+    VAR             shift and go to state 18
+    -               shift and go to state 22
+    +               shift and go to state 20
+    (               shift and go to state 26
+    INT             shift and go to state 27
+    REAL            shift and go to state 28
+
+    Termo                          shift and go to state 46
+    Elemento                       shift and go to state 23
+    Fator                          shift and go to state 24
+    Num                            shift and go to state 25
+
+state 33
+
+    (10) Exp -> Exp - . Termo
+    (12) Termo -> . Termo * Elemento
+    (13) Termo -> . Termo / Elemento
+    (14) Termo -> . Elemento
+    (15) Elemento -> . Elemento POW Fator
+    (16) Elemento -> . Fator
+    (17) Fator -> . VAR
+    (18) Fator -> . Num
+    (19) Fator -> . - Fator
+    (20) Fator -> . + Fator
+    (21) Fator -> . ( Exp )
+    (22) Num -> . INT
+    (23) Num -> . REAL
+
+    VAR             shift and go to state 18
+    -               shift and go to state 22
+    +               shift and go to state 20
+    (               shift and go to state 26
+    INT             shift and go to state 27
+    REAL            shift and go to state 28
+
+    Termo                          shift and go to state 47
+    Elemento                       shift and go to state 23
+    Fator                          shift and go to state 24
+    Num                            shift and go to state 25
+
+state 34
+
+    (20) Fator -> + Fator .
+
+    POW             reduce using rule 20 (Fator -> + Fator .)
+    *               reduce using rule 20 (Fator -> + Fator .)
+    /               reduce using rule 20 (Fator -> + Fator .)
+    +               reduce using rule 20 (Fator -> + Fator .)
+    -               reduce using rule 20 (Fator -> + Fator .)
+    END             reduce using rule 20 (Fator -> + Fator .)
+    TYPE            reduce using rule 20 (Fator -> + Fator .)
+    PRINT           reduce using rule 20 (Fator -> + Fator .)
+    READ            reduce using rule 20 (Fator -> + Fator .)
+    VAR             reduce using rule 20 (Fator -> + Fator .)
+    )               reduce using rule 20 (Fator -> + Fator .)
+
+
+state 35
+
+    (12) Termo -> Termo * . Elemento
+    (15) Elemento -> . Elemento POW Fator
+    (16) Elemento -> . Fator
+    (17) Fator -> . VAR
+    (18) Fator -> . Num
+    (19) Fator -> . - Fator
+    (20) Fator -> . + Fator
+    (21) Fator -> . ( Exp )
+    (22) Num -> . INT
+    (23) Num -> . REAL
+
+    VAR             shift and go to state 18
+    -               shift and go to state 22
+    +               shift and go to state 20
+    (               shift and go to state 26
+    INT             shift and go to state 27
+    REAL            shift and go to state 28
+
+    Elemento                       shift and go to state 48
+    Fator                          shift and go to state 24
+    Num                            shift and go to state 25
+
+state 36
+
+    (13) Termo -> Termo / . Elemento
+    (15) Elemento -> . Elemento POW Fator
+    (16) Elemento -> . Fator
+    (17) Fator -> . VAR
+    (18) Fator -> . Num
+    (19) Fator -> . - Fator
+    (20) Fator -> . + Fator
+    (21) Fator -> . ( Exp )
+    (22) Num -> . INT
+    (23) Num -> . REAL
+
+    VAR             shift and go to state 18
+    -               shift and go to state 22
+    +               shift and go to state 20
+    (               shift and go to state 26
+    INT             shift and go to state 27
+    REAL            shift and go to state 28
+
+    Elemento                       shift and go to state 49
+    Fator                          shift and go to state 24
+    Num                            shift and go to state 25
+
+state 37
+
+    (19) Fator -> - Fator .
+
+    POW             reduce using rule 19 (Fator -> - Fator .)
+    *               reduce using rule 19 (Fator -> - Fator .)
+    /               reduce using rule 19 (Fator -> - Fator .)
+    +               reduce using rule 19 (Fator -> - Fator .)
+    -               reduce using rule 19 (Fator -> - Fator .)
+    END             reduce using rule 19 (Fator -> - Fator .)
+    TYPE            reduce using rule 19 (Fator -> - Fator .)
+    PRINT           reduce using rule 19 (Fator -> - Fator .)
+    READ            reduce using rule 19 (Fator -> - Fator .)
+    VAR             reduce using rule 19 (Fator -> - Fator .)
+    )               reduce using rule 19 (Fator -> - Fator .)
+
+
+state 38
+
+    (15) Elemento -> Elemento POW . Fator
+    (17) Fator -> . VAR
+    (18) Fator -> . Num
+    (19) Fator -> . - Fator
+    (20) Fator -> . + Fator
+    (21) Fator -> . ( Exp )
+    (22) Num -> . INT
+    (23) Num -> . REAL
+
+    VAR             shift and go to state 18
+    -               shift and go to state 22
+    +               shift and go to state 20
+    (               shift and go to state 26
+    INT             shift and go to state 27
+    REAL            shift and go to state 28
+
+    Fator                          shift and go to state 50
+    Num                            shift and go to state 25
+
+state 39
+
+    (21) Fator -> ( Exp . )
+    (9) Exp -> Exp . + Termo
+    (10) Exp -> Exp . - Termo
+
+    )               shift and go to state 51
+    +               shift and go to state 32
+    -               shift and go to state 33
+
+
+state 40
+
+    (28) Vars -> Vars , VAR .
+
+    ,               reduce using rule 28 (Vars -> Vars , VAR .)
+    END             reduce using rule 28 (Vars -> Vars , VAR .)
+    TYPE            reduce using rule 28 (Vars -> Vars , VAR .)
+    PRINT           reduce using rule 28 (Vars -> Vars , VAR .)
+    READ            reduce using rule 28 (Vars -> Vars , VAR .)
+    VAR             reduce using rule 28 (Vars -> Vars , VAR .)
+
+
+state 41
+
+    (5) Statement -> PRINT * , Params .
+    (24) Params -> Params . , Param
+
+    END             reduce using rule 5 (Statement -> PRINT * , Params .)
+    TYPE            reduce using rule 5 (Statement -> PRINT * , Params .)
+    PRINT           reduce using rule 5 (Statement -> PRINT * , Params .)
+    READ            reduce using rule 5 (Statement -> PRINT * , Params .)
+    VAR             reduce using rule 5 (Statement -> PRINT * , Params .)
+    ,               shift and go to state 52
+
+
+state 42
+
+    (25) Params -> Param .
+
+    ,               reduce using rule 25 (Params -> Param .)
+    END             reduce using rule 25 (Params -> Param .)
+    TYPE            reduce using rule 25 (Params -> Param .)
+    PRINT           reduce using rule 25 (Params -> Param .)
+    READ            reduce using rule 25 (Params -> Param .)
+    VAR             reduce using rule 25 (Params -> Param .)
+
+
+state 43
+
+    (26) Param -> STRING .
+
+    ,               reduce using rule 26 (Param -> STRING .)
+    END             reduce using rule 26 (Param -> STRING .)
+    TYPE            reduce using rule 26 (Param -> STRING .)
+    PRINT           reduce using rule 26 (Param -> STRING .)
+    READ            reduce using rule 26 (Param -> STRING .)
+    VAR             reduce using rule 26 (Param -> STRING .)
+
+
+state 44
+
+    (27) Param -> VAR .
+
+    ,               reduce using rule 27 (Param -> VAR .)
+    END             reduce using rule 27 (Param -> VAR .)
+    TYPE            reduce using rule 27 (Param -> VAR .)
+    PRINT           reduce using rule 27 (Param -> VAR .)
+    READ            reduce using rule 27 (Param -> VAR .)
+    VAR             reduce using rule 27 (Param -> VAR .)
+
+
+state 45
+
+    (6) Statement -> READ * , Vars .
+    (28) Vars -> Vars . , VAR
+
+    END             reduce using rule 6 (Statement -> READ * , Vars .)
+    TYPE            reduce using rule 6 (Statement -> READ * , Vars .)
+    PRINT           reduce using rule 6 (Statement -> READ * , Vars .)
+    READ            reduce using rule 6 (Statement -> READ * , Vars .)
+    VAR             reduce using rule 6 (Statement -> READ * , Vars .)
+    ,               shift and go to state 29
+
+
+state 46
+
+    (9) Exp -> Exp + Termo .
+    (12) Termo -> Termo . * Elemento
+    (13) Termo -> Termo . / Elemento
+
+    +               reduce using rule 9 (Exp -> Exp + Termo .)
+    -               reduce using rule 9 (Exp -> Exp + Termo .)
+    END             reduce using rule 9 (Exp -> Exp + Termo .)
+    TYPE            reduce using rule 9 (Exp -> Exp + Termo .)
+    PRINT           reduce using rule 9 (Exp -> Exp + Termo .)
+    READ            reduce using rule 9 (Exp -> Exp + Termo .)
+    VAR             reduce using rule 9 (Exp -> Exp + Termo .)
+    )               reduce using rule 9 (Exp -> Exp + Termo .)
+    *               shift and go to state 35
+    /               shift and go to state 36
+
+
+state 47
+
+    (10) Exp -> Exp - Termo .
+    (12) Termo -> Termo . * Elemento
+    (13) Termo -> Termo . / Elemento
+
+    +               reduce using rule 10 (Exp -> Exp - Termo .)
+    -               reduce using rule 10 (Exp -> Exp - Termo .)
+    END             reduce using rule 10 (Exp -> Exp - Termo .)
+    TYPE            reduce using rule 10 (Exp -> Exp - Termo .)
+    PRINT           reduce using rule 10 (Exp -> Exp - Termo .)
+    READ            reduce using rule 10 (Exp -> Exp - Termo .)
+    VAR             reduce using rule 10 (Exp -> Exp - Termo .)
+    )               reduce using rule 10 (Exp -> Exp - Termo .)
+    *               shift and go to state 35
+    /               shift and go to state 36
+
+
+state 48
+
+    (12) Termo -> Termo * Elemento .
+    (15) Elemento -> Elemento . POW Fator
+
+    *               reduce using rule 12 (Termo -> Termo * Elemento .)
+    /               reduce using rule 12 (Termo -> Termo * Elemento .)
+    +               reduce using rule 12 (Termo -> Termo * Elemento .)
+    -               reduce using rule 12 (Termo -> Termo * Elemento .)
+    END             reduce using rule 12 (Termo -> Termo * Elemento .)
+    TYPE            reduce using rule 12 (Termo -> Termo * Elemento .)
+    PRINT           reduce using rule 12 (Termo -> Termo * Elemento .)
+    READ            reduce using rule 12 (Termo -> Termo * Elemento .)
+    VAR             reduce using rule 12 (Termo -> Termo * Elemento .)
+    )               reduce using rule 12 (Termo -> Termo * Elemento .)
+    POW             shift and go to state 38
+
+
+state 49
+
+    (13) Termo -> Termo / Elemento .
+    (15) Elemento -> Elemento . POW Fator
+
+    *               reduce using rule 13 (Termo -> Termo / Elemento .)
+    /               reduce using rule 13 (Termo -> Termo / Elemento .)
+    +               reduce using rule 13 (Termo -> Termo / Elemento .)
+    -               reduce using rule 13 (Termo -> Termo / Elemento .)
+    END             reduce using rule 13 (Termo -> Termo / Elemento .)
+    TYPE            reduce using rule 13 (Termo -> Termo / Elemento .)
+    PRINT           reduce using rule 13 (Termo -> Termo / Elemento .)
+    READ            reduce using rule 13 (Termo -> Termo / Elemento .)
+    VAR             reduce using rule 13 (Termo -> Termo / Elemento .)
+    )               reduce using rule 13 (Termo -> Termo / Elemento .)
+    POW             shift and go to state 38
+
+
+state 50
+
+    (15) Elemento -> Elemento POW Fator .
+
+    POW             reduce using rule 15 (Elemento -> Elemento POW Fator .)
+    *               reduce using rule 15 (Elemento -> Elemento POW Fator .)
+    /               reduce using rule 15 (Elemento -> Elemento POW Fator .)
+    +               reduce using rule 15 (Elemento -> Elemento POW Fator .)
+    -               reduce using rule 15 (Elemento -> Elemento POW Fator .)
+    END             reduce using rule 15 (Elemento -> Elemento POW Fator .)
+    TYPE            reduce using rule 15 (Elemento -> Elemento POW Fator .)
+    PRINT           reduce using rule 15 (Elemento -> Elemento POW Fator .)
+    READ            reduce using rule 15 (Elemento -> Elemento POW Fator .)
+    VAR             reduce using rule 15 (Elemento -> Elemento POW Fator .)
+    )               reduce using rule 15 (Elemento -> Elemento POW Fator .)
+
+
+state 51
+
+    (21) Fator -> ( Exp ) .
+
+    POW             reduce using rule 21 (Fator -> ( Exp ) .)
+    *               reduce using rule 21 (Fator -> ( Exp ) .)
+    /               reduce using rule 21 (Fator -> ( Exp ) .)
+    +               reduce using rule 21 (Fator -> ( Exp ) .)
+    -               reduce using rule 21 (Fator -> ( Exp ) .)
+    END             reduce using rule 21 (Fator -> ( Exp ) .)
+    TYPE            reduce using rule 21 (Fator -> ( Exp ) .)
+    PRINT           reduce using rule 21 (Fator -> ( Exp ) .)
+    READ            reduce using rule 21 (Fator -> ( Exp ) .)
+    VAR             reduce using rule 21 (Fator -> ( Exp ) .)
+    )               reduce using rule 21 (Fator -> ( Exp ) .)
+
+
+state 52
+
+    (24) Params -> Params , . Param
+    (26) Param -> . STRING
+    (27) Param -> . VAR
+
+    STRING          shift and go to state 43
+    VAR             shift and go to state 44
+
+    Param                          shift and go to state 53
+
+state 53
+
+    (24) Params -> Params , Param .
+
+    ,               reduce using rule 24 (Params -> Params , Param .)
+    END             reduce using rule 24 (Params -> Params , Param .)
+    TYPE            reduce using rule 24 (Params -> Params , Param .)
+    PRINT           reduce using rule 24 (Params -> Params , Param .)
+    READ            reduce using rule 24 (Params -> Params , Param .)
+    VAR             reduce using rule 24 (Params -> Params , Param .)
+

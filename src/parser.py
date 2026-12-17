@@ -1,0 +1,310 @@
+import ply.yacc as yacc
+from lexer import tokens
+import instructions
+
+vars_table = {}
+
+#Algumas funções auxiliares
+def get_index_dict(dict, key):
+    return list(dict.keys()).index(key)
+
+def code_conversion(type):
+    t1, t2 = type
+    return instructions.type_conversion_table[t2][t1] + "\n" if t1 != t2 else ""
+
+def constant_folding(ast):
+    if not isinstance(ast, tuple):
+        ast_type = None
+        if isinstance(ast, str):
+            if vars_table[ast]["value"] is not None:
+                ast_type = vars_table[ast]["type"]
+                ast = vars_table[ast]["value"]
+        else:
+            if isinstance(ast, int):
+                ast_type = "INTEGER"
+            else:
+                ast_type = "REAL"
+        return ast, ast_type
+
+    symbol, left, right = ast
+    right_node, right_type = constant_folding(right)
+    left_node, left_type = constant_folding(left)
+
+    if right_type is not None and left_type is not None:
+        result = 0
+        if symbol == '+':
+            result = left_node + right_node
+        elif symbol == '-':
+            result = left_node - right_node
+        elif symbol == '*':
+            result = left_node * right_node
+        elif symbol == '/':
+            result = left_node / right_node
+        elif symbol == '**':
+            result = left_node ** right_node
+
+        result_type = instructions.types_conversion[(left_type, right_type)]
+        if result_type == "INTEGER":
+            result = int(result)
+        else:
+            result = float(result)
+        return result, result_type
+
+    return ast, None
+
+def code_exp(opers):
+    code = ""
+
+    if not isinstance(opers, tuple):
+        if isinstance(opers, (int, float)):
+            oper_type = "INTEGER" if isinstance(opers, int) else "REAL"
+            code += f"{instructions.instructions_table["PUSH"][oper_type]} {opers}\n"
+        else:
+            oper_type = vars_table[opers]["type"]
+            code += f"{instructions.instructions_table["PUSH"]["GLOBAL"]} {get_index_dict(vars_table, opers)}\n"
+
+        return code, oper_type
+
+    symbol, left, right = opers
+    right_code, right_type = code_exp(right)
+    left_code, left_type = code_exp(left)
+
+    symbol_type = instructions.types_conversion[(left_type, right_type)]
+
+    code = left_code + right_code + instructions.instructions_table[symbol][symbol_type] + "\n"
+
+    return code, symbol_type
+
+#Fim das funções auxiliares
+
+def p_start(p):
+    r"""
+        START : PROGRAM VAR Statements END
+    """
+    p[0] = f"START\n{p[3]}STOP"
+
+def p_statements_n(p):
+    r"""
+        Statements : Statements Statement
+    """
+    p[0] = f"{p[1]}{p[2]}"
+
+def p_statements(p):
+    r"""
+        Statements : Statement
+    """
+    p[0] = p[1]
+
+def p_statement_declare(p):
+    r"""
+        Statement : TYPE Vars
+    """
+    code = ""
+    for var in p[2]:
+        if var in vars_table:
+            raise ValueError("Erro: Variavel definida mais do que uma vez ({var})")
+        vars_table[var] = {}
+        vars_table[var]["type"] = p[1]
+        vars_table[var]["value"] = None
+        code += f"{instructions.instructions_table["PUSH"][p[1]]} 0\n"
+    
+    p[0] = code 
+
+def p_statement_print(p):
+    r"""
+        Statement : PRINT '*' ',' Params
+    """
+
+    code = ""
+    for param in p[4]:
+        if param in vars_table:
+            code += f"{instructions.instructions_table["PUSH"]["GLOBAL"]} {get_index_dict(vars_table, param)}\n"
+            code += instructions.instructions_table["WRITE"][vars_table[param]["type"]] + "\n"
+        else:
+            code += f"{instructions.instructions_table["PUSH"]["STRING"]} {param}\n"
+            code += instructions.instructions_table["WRITE"]["STRING"] + "\n"
+
+    p[0] = code
+
+def p_statement_read(p):
+    r"""
+        Statement : READ '*' ',' Vars
+    """
+    code = ""
+
+    for var in p[4]:
+        if var not in vars_table:
+            #TODO: ERRO
+            print("ERRO: variavel não inicializada")
+        vars_table[var]["value"] = None
+        code += instructions.instructions_table["READ"]["GLOBAL"] + "\n"
+        code += instructions.type_conversion_table["STRING"][vars_table[var]["type"]] + "\n"
+        code += f"{instructions.instructions_table["STORE"]["GLOBAL"]} {get_index_dict(vars_table, var)}\n"
+    p[0] = code
+
+def p_statement_atr(p):
+    r"""
+        Statement : Atr
+    """
+    p[0] = p[1]
+
+def p_atr(p):
+    r"""
+        Atr : VAR '=' Exp
+    """
+    if p[1] not in vars_table:
+        #TODO: Erro
+        print("ERRO: variavel não inicializada")
+
+    ast_optimized, ast_type = constant_folding(p[3])
+    code_expressions, code_type = code_exp(ast_optimized); 
+    
+    types = (vars_table[p[1]]["type"] ,code_type)
+
+    if not isinstance(ast_optimized, (tuple, str)):
+        vars_table[p[1]]["value"] = ast_optimized
+        vars_table[p[1]]["type"] = ast_type
+
+    p[0] = f"{code_expressions}{code_conversion(types)}{instructions.instructions_table["STORE"]["GLOBAL"]} {get_index_dict(vars_table, p[1])}\n"
+
+
+def p_exp_plus(p):
+    r"""
+        Exp : Exp '+' Termo
+    """
+    p[0] = (p[2], p[1], p[3])
+
+def p_exp_minus(p):
+    r"""
+        Exp : Exp '-' Termo
+    """
+    p[0] = (p[2], p[1], p[3])
+
+def p_exp(p):
+    r"""
+        Exp : Termo
+    """
+    p[0] = p[1]
+
+def p_termo_mul(p):
+    r"""
+        Termo : Termo '*' Elemento
+    """
+    p[0] = (p[2], p[1], p[3])
+
+def p_termo_div(p):
+    r"""
+        Termo : Termo '/' Elemento
+    """
+    p[0] = (p[2], p[1], p[3])
+
+def p_termo(p):
+    r"""
+        Termo : Elemento
+    """
+    p[0] = p[1]
+
+##TODO: resolver este problema das potencias (associatividade da direita para a esquerda)
+def p_elemento_pow(p):
+    r"""
+        Elemento : Elemento POW Fator
+    """
+    p[0] = (p[2], p[1], p[3])
+
+def p_elemento(p):
+    r"""
+        Elemento : Fator
+    """
+    p[0] = p[1]
+
+def p_fator_var(p):
+    r"""
+        Fator : VAR
+    """
+    if p[1] not in vars_table:
+        raise ValueError(f"ERRO: variavel não inicializada ({p[1]})")
+    
+    p[0] = p[1]
+
+def p_fator_num(p):
+    r"""
+        Fator : Num
+    """
+    p[0] = p[1]
+
+def p_fator_neg(p):
+    r"""
+        Fator : '-' Fator
+    """
+
+    p[0] = ('*', -1, p[2])
+
+def p_fator_pos(p):
+    r"""
+        Fator : '+' Fator
+    """
+
+    p[0] = ('*', 1, p[2])
+
+def p_fator_exp(p):
+    r"""
+        Fator : '(' Exp ')'
+    """
+    p[0] = p[2]
+
+def p_num_int(p):
+    r"""
+        Num : INT
+    """
+
+    p[0] = p[1]
+
+def p_num_real(p):
+    r"""
+        Num : REAL
+    """
+
+    p[0] = p[1]
+
+def p_params_n(p):
+    r"""
+        Params : Params ',' Param
+    """
+    p[1].append(p[3])
+    p[0] = p[1]
+
+def p_params(p):
+    r"""
+        Params : Param
+    """
+    p[0] = [p[1]]
+
+def p_param_string(p):
+    r"""
+        Param : STRING
+    """
+    p[0] = p[1]
+
+def p_param_vars(p):
+    r"""
+        Param : VAR
+    """
+    p[0] = p[1]
+
+def p_vars_n(p):
+    r"""
+        Vars : Vars ',' VAR
+    """
+    p[1].append(p[3])
+    p[0] = p[1]
+def p_vars(p):
+    r"""
+        Vars : VAR
+    """
+    p[0] = [p[1]]
+
+
+def p_error(p):
+    print(f"Erro sintático na leitura do token {p}")
+
+parser = yacc.yacc(debug=True, write_tables=False)
