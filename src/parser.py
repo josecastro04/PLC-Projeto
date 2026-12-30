@@ -13,6 +13,8 @@ def code_conversion(type):
     return instructions.type_conversion_table[t2][t1] + "\n" if t1 != t2 else ""
 
 def constant_folding(ast):
+
+    #TODO: corrigir para dar certo quando alteramos o valor da variavel dentro de dois ramos de um if
     if not isinstance(ast, tuple):
         ast_type = None
         if isinstance(ast, str):
@@ -71,9 +73,60 @@ def code_exp(opers):
 
     symbol_type = instructions.types_conversion[(left_type, right_type)]
 
+    if left_type != symbol_type:
+        left_code += instructions.type_conversion_table[left_type][symbol_type] + '\n'
+
+    if right_type != symbol_type:
+        right_code += instructions.type_conversion_table[right_type][symbol_type] + '\n'
+
     code = left_code + right_code + instructions.instructions_table[symbol][symbol_type] + "\n"
 
     return code, symbol_type
+
+#Label counter
+counter = 0
+
+def new_label(name):
+    global counter
+    counter += 1
+
+    return f'{name}{counter}'
+
+def if_code_gen(if_statements):
+    if isinstance(if_statements, str):
+        return if_statements
+
+    last_label = new_label('last') 
+
+    code, next_label = next_node_code_gen(if_statements, last_label)
+    if next_label:
+        code += f'{next_label}:\n'
+    return code + f'{last_label}:\n'
+
+
+def next_node_code_gen(if_statements, label):
+    left, state, right = if_statements
+
+    if state in (0, 8):
+        code, next_label = next_node_code_gen(left, label)
+        return code + if_code_gen(right), next_label
+
+    code = ''
+    if right is not None:
+        code, next_label = next_node_code_gen(right, label)
+        code += f'JUMP {label}\n{next_label}:\n'
+    if left is None:
+        return code, None
+    next_label = new_label('next')
+
+    #TODO: se tiver tempo aplicar o constant folding neste caso
+    
+    code_gen, _ = code_exp(left)
+
+    code += code_gen
+
+    return code + f'JZ {next_label}\n', next_label
+
 
 #Fim das funções auxiliares
 
@@ -148,6 +201,43 @@ def p_statement_atr(p):
     """
     p[0] = p[1]
 
+def p_statement_endif(p):
+    r"""
+        Statement : ElseStatement Statements ENDIF
+                  | IfStatement Statements ENDIF
+    """
+
+    params = (p[1], 8, p[2])
+
+    code = if_code_gen(params)
+    
+    p[0] = code
+    
+def p_statement_else(p):
+    r"""
+        ElseStatement : ElifStatement ELSE
+    """
+    p[0] = (None, 4, p[1])
+
+def p_statement_elseif(p):
+    r"""
+        ElifStatement : IfStatement Statements 
+    """
+    p[0] = (p[1], 0, p[2])
+
+def p_statement_n_if(p):
+    r"""
+        IfStatement : ElifStatement ELSEIF '(' Cond ')' THEN
+    """
+    p[0] = (p[4], 2, p[1])
+
+def p_statement_if(p):
+    r"""
+        IfStatement : IF '(' Cond ')' THEN
+    """
+    p[0] = (p[3], 1, None)
+
+
 def p_atr(p):
     r"""
         Atr : VAR '=' Exp
@@ -167,6 +257,76 @@ def p_atr(p):
 
     p[0] = f"{code_expressions}{code_conversion(types)}{instructions.instructions_table["STORE"]["GLOBAL"]} {get_index_dict(vars_table, p[1])}\n"
 
+def p_cond_or(p):
+    r"""
+        Cond : Cond OR Tlogico
+    """
+    p[0] = (p[2], p[1], p[3])
+
+def p_cond(p):
+    r"""
+        Cond : Tlogico
+    """
+    p[0] = p[1]
+
+def p_tlogico_and(p):
+    r"""
+        Tlogico : Tlogico AND Flogico
+    """
+    p[0] = (p[2], p[1], p[3])
+
+def p_tlogico(p):
+    r"""
+        Tlogico : Flogico
+    """
+    p[0] = p[1]
+
+def p_flogico_not(p):
+    r"""
+        Flogico : NOT Flogico
+    """
+    p[0] = (p[1], p[2], p[2])
+
+def p_flogico(p):
+    r"""
+        Flogico : ExpRel
+    """
+    p[0] = p[1]
+
+def p_flogico_true(p):
+    r"""
+        Flogico : TRUE
+    """
+    p[0] = True
+
+def p_flogico_false(p):
+    r"""
+        Flogico : FALSE
+    """
+    p[0] = False
+
+def p_exprel_oper(p):
+    r"""
+        ExpRel : ExpRel Oper Exp
+    """
+    p[0] = (p[2], p[1], p[3])
+
+def p_exprel(p):
+    r"""
+        ExpRel : Exp
+    """
+    p[0] = p[1]
+
+def p_opers(p):
+    r"""
+       Oper : NE
+            | EQ
+            | LE
+            | LT
+            | GT
+            | GE 
+    """
+    p[0] = p[1]
 
 def p_exp_plus(p):
     r"""
@@ -204,10 +364,9 @@ def p_termo(p):
     """
     p[0] = p[1]
 
-##TODO: resolver este problema das potencias (associatividade da direita para a esquerda)
 def p_elemento_pow(p):
     r"""
-        Elemento : Elemento POW Fator
+        Elemento : Fator POW Elemento
     """
     p[0] = (p[2], p[1], p[3])
 
@@ -248,7 +407,7 @@ def p_fator_pos(p):
 
 def p_fator_exp(p):
     r"""
-        Fator : '(' Exp ')'
+        Fator : '(' Cond ')'
     """
     p[0] = p[2]
 

@@ -31,6 +31,39 @@ instructions_table = {
     "/":{
         "INTEGER": "DIV",
         "REAL": "FDIV",
+    },
+    ".AND.":{
+        "GLOBAL": "AND"
+    },
+    ".OR.":{
+        "GLOBAL": "OR"
+    },
+    ".NOT.":{
+        "GLOBAL": "NOT"
+    },
+    ".LE.":{
+        "INTEGER": "INFEQ",
+        "REAL": "FINFEQ"
+    },
+    ".LT.":{
+        "INTEGER": "INF",
+        "REAL": "FINF"
+    },
+    ".GE.":{
+        "INTEGER": "SUPEQ",
+        "REAL": "FSUPEQ"
+    },
+    ".GT.":{
+        "INTEGER": "SUP",
+        "REAL": "FSUP"
+    },
+    ".EQ.":{
+        "INTEGER": "EQUAL",
+        "REAL": "EQUAL"
+    },
+    ".NE.":{
+        "INTEGER": "EQUAL\nNOT",
+        "REAL": "EQUAL\nNOT"
     }
 }
 
