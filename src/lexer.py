@@ -93,7 +93,7 @@ def t_REAL(t):
 def t_INT(t):
     r'\d+'
     t.value = int(t.value)
-    if t.lexpos < 5:
+    if t.lexpos - t.lexer.line_start < 5:
         t.type = 'LABEL'
     return t
 
@@ -105,6 +105,7 @@ t_ignore = " \t&"
 def t_newline(t):
     r'\n'
     t.lexer.lineno += 1
+    t.lexer.line_start = t.lexer.lexpos
 
 def t_error(t):
     print(f'Invalid Character: {t.value[0]}')
@@ -112,3 +113,4 @@ def t_error(t):
 
 
 lexer = lex.lex()
+lexer.line_start = 0

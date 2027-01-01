@@ -22,7 +22,9 @@ def constant_folding(ast):
                 ast_type = vars_table[ast]["type"]
                 ast = vars_table[ast]["value"]
         else:
-            if isinstance(ast, int):
+            if isinstance(ast, bool):
+                ast_type = "LOGICAL"
+            elif isinstance(ast, int):
                 ast_type = "INTEGER"
             else:
                 ast_type = "REAL"
@@ -61,6 +63,9 @@ def code_exp(opers):
         if isinstance(opers, (int, float)):
             oper_type = "INTEGER" if isinstance(opers, int) else "REAL"
             code += f"{instructions.instructions_table["PUSH"][oper_type]} {opers}\n"
+        elif isinstance(opers, bool):
+            oper_type = "LOGICAL"
+            code += f"{instructions.instructions_table["PUSH"]["INTEGER"]} {1 if opers else 0}\n"
         else:
             oper_type = vars_table[opers]["type"]
             code += f"{instructions.instructions_table["PUSH"]["GLOBAL"]} {get_index_dict(vars_table, opers)}\n"
@@ -71,15 +76,24 @@ def code_exp(opers):
     right_code, right_type = code_exp(right)
     left_code, left_type = code_exp(left)
 
-    symbol_type = instructions.types_conversion[(left_type, right_type)]
-
-    if left_type != symbol_type:
-        left_code += instructions.type_conversion_table[left_type][symbol_type] + '\n'
-
-    if right_type != symbol_type:
-        right_code += instructions.type_conversion_table[right_type][symbol_type] + '\n'
+    if symbol not in ('.AND.','.OR.', '.NOT.'):
+        symbol_type = instructions.types_conversion[(left_type, right_type)]
+        
+        if left_type != symbol_type:
+            left_code += instructions.type_conversion_table[left_type][symbol_type] + '\n'
+    
+        if right_type != symbol_type:
+            right_code += instructions.type_conversion_table[right_type][symbol_type] + '\n'
+    else:
+        if right_type != "LOGICAL" or left_type != "LOGICAL":
+            raise TypeError(f"{symbol} requires LOGICAL operands")
+        
+        symbol_type = "LOGICAL"
 
     code = left_code + right_code + instructions.instructions_table[symbol][symbol_type] + "\n"
+
+    if symbol in ('.LE.', '.LT.', '.GE.', '.GT.', '.EQ.', '.NE.'):
+        symbol_type = "LOGICAL"
 
     return code, symbol_type
 
@@ -127,6 +141,64 @@ def next_node_code_gen(if_statements, label):
 
     return code + f'JZ {next_label}\n', next_label
 
+
+def header_do_gen(header, label):
+    do_label, init, end, step = header
+
+    control_var, control_var_statements = init
+
+    if label != do_label:
+        raise Exception("Labels do not match!")
+
+    do_label = new_label(f'do_{do_label}')
+
+    if vars_table[control_var]["value"] is not None and isinstance(end, (int, float)):
+        if step > 0 and init < end or step < 0 and init > end or step == 0:
+            return None, ""
+
+    code = f'{control_var_statements}'
+    code += f'{do_label}:\n'
+
+    expression = []
+
+    if step > 0:
+        expression = ['.LE.', control_var, end]
+    else:
+        expression = ['.GE.', control_var, end]
+
+    code_gen, _ = code_exp(tuple(expression))
+
+    code += code_gen
+
+    end_label = new_label("end_do")
+    code += 'JZ ' + end_label + '\n'
+
+
+    code_control_var, _ = code_exp(('+', control_var, step))
+    code_control_var += f'STOREG {get_index_dict(vars_table, control_var)}\n'
+
+    return code, code_control_var, do_label, end_label
+
+
+def atr_gen(ast):
+    var, exp = ast
+    
+    if var not in vars_table:
+        #TODO: Erro
+        print("ERRO: variavel não inicializada")
+    
+    ##ast_optimized, _ = constant_folding(exp)
+    code_expressions, code_type = code_exp(exp); 
+    
+    types = (vars_table[var]["type"] ,code_type)
+
+    #TODO: Associar um valor inteiro/real um logical ou vice-versa
+
+    #TODO: Constant Folding retirado porque estava a dar conflitos nos ciclos
+    #if not isinstance(ast_optimized, (tuple, str)):
+    #    vars_table[var]["value"] = ast_optimized
+
+    return f"{code_expressions}{code_conversion(types)}{instructions.instructions_table["STORE"]["GLOBAL"]} {get_index_dict(vars_table, var)}\n"
 
 #Fim das funções auxiliares
 
@@ -199,7 +271,8 @@ def p_statement_atr(p):
     r"""
         Statement : Atr
     """
-    p[0] = p[1]
+
+    p[0] = atr_gen(p[1]) 
 
 def p_statement_endif(p):
     r"""
@@ -237,25 +310,57 @@ def p_statement_if(p):
     """
     p[0] = (p[3], 1, None)
 
+def p_statement_end_do(p):
+    r"""
+        Statement : DoBranch Statements LABEL CONTINUE
+    """
+
+    code, code_control_var, do_label, end_do_label = header_do_gen(p[1], p[3])
+
+    if code is not None:
+        code += p[2] + f'\n{code_control_var}\nJUMP {do_label}\n{end_do_label}:\n'
+        p[0] = code
+    else:
+        p[0] = ""
+    
+
+def p_statement_dobranch(p):
+    r"""
+        DoBranch : DoStep
+                 | DoStatement
+    """
+    if len(p[1]) == 3:
+        p[1].append(1)
+
+    p[0] = tuple(p[1])
+
+def p_statement_do_step(p):
+    r"""
+        DoStep : DoStatement ',' Exp
+    """
+    step, _ = constant_folding(p[3])
+    p[0] = p[1] + [step]
+
+def p_statement_do(p):
+    r"""
+        DoStatement : DO INT Atr ',' Exp
+    """
+    var, _ = p[3]
+
+    code_exp_atr = atr_gen(p[3])
+
+    atr = (var, code_exp_atr)
+
+    constant, _ = constant_folding(p[5])
+
+    p[0] = [p[2], atr , constant]
+
 
 def p_atr(p):
     r"""
         Atr : VAR '=' Exp
     """
-    if p[1] not in vars_table:
-        #TODO: Erro
-        print("ERRO: variavel não inicializada")
-
-    ast_optimized, ast_type = constant_folding(p[3])
-    code_expressions, code_type = code_exp(ast_optimized); 
-    
-    types = (vars_table[p[1]]["type"] ,code_type)
-
-    if not isinstance(ast_optimized, (tuple, str)):
-        vars_table[p[1]]["value"] = ast_optimized
-        vars_table[p[1]]["type"] = ast_type
-
-    p[0] = f"{code_expressions}{code_conversion(types)}{instructions.instructions_table["STORE"]["GLOBAL"]} {get_index_dict(vars_table, p[1])}\n"
+    p[0] = (p[1], p[3])
 
 def p_cond_or(p):
     r"""

@@ -33,13 +33,13 @@ instructions_table = {
         "REAL": "FDIV",
     },
     ".AND.":{
-        "GLOBAL": "AND"
+        "LOGICAL": "AND"
     },
     ".OR.":{
-        "GLOBAL": "OR"
+        "LOGICAL": "OR"
     },
     ".NOT.":{
-        "GLOBAL": "NOT"
+        "LOGICAL": "NOT"
     },
     ".LE.":{
         "INTEGER": "INFEQ",
