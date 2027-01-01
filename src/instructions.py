@@ -34,6 +34,10 @@ instructions_table = {
         "INTEGER": "DIV",
         "REAL": "FDIV",
     },
+    "%":{
+        "INTEGER": "MOD",
+        "REAL": "MOD",
+    },
     ".AND.":{
         "LOGICAL": "AND"
     },

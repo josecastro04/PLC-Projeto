@@ -3,7 +3,7 @@ import ply.lex as lex
 tokens = ['PROGRAM', 'PRINT', 'READ', 'END', 'FUNCTION', 'RETURN', 'TYPE', 'POW', 
           'DO', 'GOTO', 'CONTINUE', 'IF', 'THEN', 'ELSEIF', 'ELSE', 'ENDIF', 'INT', 'REAL', 'LABEL',
           'NE', 'EQ','LE', 'LT', 'GT', 'GE', 'AND', 'OR', 'NOT','TRUE', 'FALSE',
-          'VAR', 'STRING', 'COMMENT']
+          'VAR', 'STRING', 'COMMENT', 'MOD']
 
 literals = "=*,()+-/"
 
@@ -20,6 +20,10 @@ t_FALSE = r'\.FALSE\.'
 t_TRUE = r'\.TRUE\.'
 t_VAR = r'[a-zA-Z0-9_]+'
 t_STRING = r'\'[^\']*\''
+
+def t_MOD(t):
+    r'MOD'
+    return t
 
 def t_PROGRAM(t):
     r'PROGRAM'

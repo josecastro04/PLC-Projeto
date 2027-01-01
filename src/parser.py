@@ -396,7 +396,6 @@ def p_statement_do(p):
 
     p[0] = [p[2], atr , constant]
 
-
 def p_atr(p):
     r"""
         Atr : VAR '=' Cond
@@ -556,6 +555,13 @@ def p_fator_exp(p):
         Fator : '(' Cond ')'
     """
     p[0] = p[2]
+
+def p_fator_mod(p):
+    r"""
+        Fator : MOD '(' Exp ',' Exp ')'
+    """
+
+    p[0] = ('%', p[3], p[5])
 
 def p_num_int(p):
     r"""
