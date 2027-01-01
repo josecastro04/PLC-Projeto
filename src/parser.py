@@ -3,6 +3,8 @@ from lexer import tokens
 import instructions
 
 vars_table = {}
+go_to_labels = []
+statement_labels = []
 
 #Algumas funções auxiliares
 def get_index_dict(dict, key):
@@ -155,7 +157,7 @@ def header_do_gen(header, label):
     if label != do_label:
         raise Exception("Labels do not match!")
 
-    do_label = new_label(f'do_{do_label}')
+    do_label = new_label(f'do_{do_label}_')
 
     if vars_table[control_var]["value"] is not None and isinstance(end, (int, float)):
         if step > 0 and init < end or step < 0 and init > end or step == 0:
@@ -211,6 +213,11 @@ def p_start(p):
     r"""
         START : PROGRAM VAR Statements END
     """
+
+    for label in go_to_labels:
+        if label not in statement_labels:
+            raise Exception(f"{label} does not exists")
+
     p[0] = f"START\n{p[3]}STOP"
 
 def p_statements_n(p):
@@ -224,6 +231,28 @@ def p_statements(p):
         Statements : Statement
     """
     p[0] = p[1]
+
+def p_label_statements(p):
+    r"""
+        Statement : LABEL Statement
+    """
+
+
+    if p[1] in statement_labels:
+        raise Exception(f"Label {p[1]} already exists")
+    
+    statement_labels.append(p[1])
+
+    p[0] = f"{p[1]}:\n{p[2]}\n"
+
+def p_statement_goto(p):
+    r"""
+        Statement : GOTO INT
+    """
+
+    go_to_labels.append(p[2])
+
+    p[0] = f"JUMP {p[2]}\n"
 
 def p_statement_declare(p):
     r"""
@@ -320,10 +349,11 @@ def p_statement_end_do(p):
         Statement : DoBranch Statements LABEL CONTINUE
     """
 
+    go_to_labels.append(p[3])
     code, code_control_var, do_label, end_do_label = header_do_gen(p[1], p[3])
 
     if code is not None:
-        code += p[2] + f'\n{code_control_var}\nJUMP {do_label}\n{end_do_label}:\n'
+        code += p[2] + f'\n{p[3]}:\n{code_control_var}\nJUMP {do_label}\n{end_do_label}:\n'
         p[0] = code
     else:
         p[0] = ""
@@ -350,6 +380,12 @@ def p_statement_do(p):
     r"""
         DoStatement : DO INT Atr ',' Exp
     """
+
+    if p[2] in statement_labels:
+            raise Exception(f"Label {p[2]} already exists")
+        
+    statement_labels.append(p[2])
+
     var, _ = p[3]
 
     code_exp_atr = atr_gen(p[3])
