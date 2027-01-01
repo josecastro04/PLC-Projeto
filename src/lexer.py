@@ -1,11 +1,15 @@
 import ply.lex as lex
+import re
 
 tokens = ['PROGRAM', 'PRINT', 'READ', 'END', 'FUNCTION', 'RETURN', 'TYPE', 'POW', 
           'DO', 'GOTO', 'CONTINUE', 'IF', 'THEN', 'ELSEIF', 'ELSE', 'ENDIF', 'INT', 'REAL', 'LABEL',
           'NE', 'EQ','LE', 'LT', 'GT', 'GE', 'AND', 'OR', 'NOT','TRUE', 'FALSE',
-          'VAR', 'STRING', 'COMMENT', 'MOD']
+          'VAR', 'STRING', 'MOD']
 
 literals = "=*,()+-/"
+
+def t_COMMENT(t):
+    r'^(C|\*).*$'
 
 t_NE = r'\.NE\.'
 t_EQ = r'\.EQ\.'
@@ -19,7 +23,6 @@ t_NOT = r'\.NOT\.'
 t_FALSE = r'\.FALSE\.'
 t_TRUE = r'\.TRUE\.'
 t_VAR = r'[a-zA-Z0-9_]+'
-t_STRING = r'\'[^\']*\''
 
 def t_MOD(t):
     r'MOD'
@@ -101,8 +104,11 @@ def t_INT(t):
         t.type = 'LABEL'
     return t
 
-def t_COMMENT(t):
-    r'^(C|\*).+$'
+def t_STRING(t):
+    r'\'[^\']*\''
+    t.value = re.sub(r'\"', '\\\"', t.value)
+    t.value = '"' + t.value[1:-1] + '"'
+    return t
 
 t_ignore = " \t&"
 
@@ -116,5 +122,5 @@ def t_error(t):
     t.lexer.skip(1)
 
 
-lexer = lex.lex()
+lexer = lex.lex(reflags=re.VERBOSE | re.MULTILINE)
 lexer.line_start = 0

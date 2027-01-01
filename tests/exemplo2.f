@@ -1,3 +1,4 @@
+      
       PROGRAM FATORIAL
       INTEGER N, I, FAT
       PRINT *, 'Introduza um numero inteiro positivo:'
