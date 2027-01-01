@@ -60,12 +60,12 @@ def code_exp(opers):
     code = ""
 
     if not isinstance(opers, tuple):
-        if isinstance(opers, (int, float)):
+        if isinstance(opers, bool):
+            oper_type = "LOGICAL"
+            code += f"{instructions.instructions_table["PUSH"][oper_type]} {1 if opers else 0}\n"
+        elif isinstance(opers, (int, float)):
             oper_type = "INTEGER" if isinstance(opers, int) else "REAL"
             code += f"{instructions.instructions_table["PUSH"][oper_type]} {opers}\n"
-        elif isinstance(opers, bool):
-            oper_type = "LOGICAL"
-            code += f"{instructions.instructions_table["PUSH"]["INTEGER"]} {1 if opers else 0}\n"
         else:
             oper_type = vars_table[opers]["type"]
             code += f"{instructions.instructions_table["PUSH"]["GLOBAL"]} {get_index_dict(vars_table, opers)}\n"
@@ -73,28 +73,33 @@ def code_exp(opers):
         return code, oper_type
 
     symbol, left, right = opers
-    right_code, right_type = code_exp(right)
     left_code, left_type = code_exp(left)
 
-    if symbol not in ('.AND.','.OR.', '.NOT.'):
-        symbol_type = instructions.types_conversion[(left_type, right_type)]
-        
-        if left_type != symbol_type:
-            left_code += instructions.type_conversion_table[left_type][symbol_type] + '\n'
-    
-        if right_type != symbol_type:
-            right_code += instructions.type_conversion_table[right_type][symbol_type] + '\n'
+    if right is not None:
+        right_code, right_type = code_exp(right)
+        if symbol not in ('.AND.','.OR.'):
+            symbol_type = instructions.types_conversion[(left_type, right_type)]
+
+            if left_type != symbol_type:
+                left_code += instructions.type_conversion_table[left_type][symbol_type] + '\n'
+
+            if right_type != symbol_type:
+                right_code += instructions.type_conversion_table[right_type][symbol_type] + '\n'
+        else:
+            if right_type != "LOGICAL" or left_type != "LOGICAL":
+                raise TypeError(f"{symbol} requires LOGICAL operands")
+
+            symbol_type = "LOGICAL"
     else:
-        if right_type != "LOGICAL" or left_type != "LOGICAL":
-            raise TypeError(f"{symbol} requires LOGICAL operands")
-        
+        right_code = ""
         symbol_type = "LOGICAL"
+        if left_type != "LOGICAL":
+            raise TypeError(f"{symbol} require LOGICAL operand")
 
     code = left_code + right_code + instructions.instructions_table[symbol][symbol_type] + "\n"
-
+    
     if symbol in ('.LE.', '.LT.', '.GE.', '.GT.', '.EQ.', '.NE.'):
-        symbol_type = "LOGICAL"
-
+        symbol_type = "LOGICAL"    
     return code, symbol_type
 
 #Label counter
@@ -358,7 +363,7 @@ def p_statement_do(p):
 
 def p_atr(p):
     r"""
-        Atr : VAR '=' Exp
+        Atr : VAR '=' Cond
     """
     p[0] = (p[1], p[3])
 
@@ -390,7 +395,7 @@ def p_flogico_not(p):
     r"""
         Flogico : NOT Flogico
     """
-    p[0] = (p[1], p[2], p[2])
+    p[0] = (p[1], p[2], None)
 
 def p_flogico(p):
     r"""

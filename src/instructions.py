@@ -3,11 +3,13 @@ instructions_table = {
         "INTEGER": "PUSHI",
         "REAL": "PUSHF",
         "STRING": "PUSHS",
+        "LOGICAL": "PUSHI",
         "GLOBAL": "PUSHG"
     },
     "WRITE": {
         "INTEGER": "WRITEI",
         "REAL": "WRITEF",
+        "LOGICAL": "WRITEI",
         "STRING": "WRITES"
     },
     "READ":{
